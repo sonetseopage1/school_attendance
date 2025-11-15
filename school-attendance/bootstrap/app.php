@@ -16,13 +16,4 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
-    })->create()
-    ->withEvents([
-        \App\Events\UserLoggedIn::class => [
-            \App\Listeners\LogAttendance::class,
-        ],
-        \App\Events\AttendanceRecorded::class => [
-            \App\Listeners\SendAttendanceNotification::class,
-        ],
-    ])
-;
+    })->create();
