@@ -4,27 +4,39 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attendance;
+use App\Models\Student;
 use Illuminate\Http\Request;
+use App\Services\AttendanceService;
+use App\Http\Resources\AttendanceResource;
 
 class AttendanceController extends Controller
 {
+    protected $attendanceService;
+
+    public function __construct(AttendanceService $attendanceService)
+    {
+        $this->attendanceService = $attendanceService;
+    }
+
+    // Bulk Attendance
     public function storeBulk(Request $request)
     {
-        $data = $request->validate([
+        $request->validate([
             'attendances' => 'required|array',
             'attendances.*.student_id' => 'required|exists:students,id',
             'attendances.*.status' => 'required|in:Present,Absent,Late',
             'attendances.*.note' => 'nullable|string',
         ]);
 
-        foreach ($data['attendances'] as $att) {
-            Attendance::updateOrCreate(
-                ['student_id' => $att['student_id'], 'date' => now()->toDateString()],
-                ['status' => $att['status'], 'note' => $att['note'], 'recorded_by' => auth()->user()->name]
-            );
-        }
+        $this->attendanceService->recordBulk($request->attendances, auth()->user()->name);
 
-        return response()->json(['message' => 'Attendance recorded']);
+        return response()->json(['message' => 'Attendance recorded successfully']);
     }
 
+    // Monthly Report
+    public function monthlyReport($month, $class)
+    {
+        $report = $this->attendanceService->getMonthlyReport($month, $class);
+        return AttendanceResource::collection($report);
+    }
 }

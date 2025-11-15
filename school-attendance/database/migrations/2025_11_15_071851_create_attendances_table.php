@@ -18,6 +18,8 @@ return new class extends Migration {
             $table->text('note')->nullable();
             $table->string('recorded_by');
             $table->timestamps();
+
+            $table->unique(['student_id', 'date']);
         });
     }
 
