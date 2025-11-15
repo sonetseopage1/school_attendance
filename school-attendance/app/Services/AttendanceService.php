@@ -28,12 +28,15 @@ class AttendanceService
         Cache::forget('attendance_stats_' . now()->toDateString());
     }
 
-    public function getMonthlyReport($month, $class)
+     public function monthlyReport($month, $class)
     {
         return Attendance::with('student')
             ->whereMonth('date', $month)
-            ->whereHas('student', fn($q) => $q->where('class', $class))
-            ->get();
+            ->whereHas('student', function ($q) use ($class) {
+                $q->where('class', $class);
+            })
+            ->get()
+            ->groupBy('student_id');
     }
 
     public function getTodayStats()

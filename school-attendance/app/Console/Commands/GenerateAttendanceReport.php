@@ -22,7 +22,7 @@ class GenerateAttendanceReport extends Command
         $month = $this->argument('month');
         $class = $this->argument('class');
 
-        $report = $this->attendanceService->getMonthlyReport($month, $class);
+        $report = $this->attendanceService->monthlyReport($month, $class);
 
         $this->info("Attendance Report for Class $class, Month $month:");
         foreach ($report as $attendance) {

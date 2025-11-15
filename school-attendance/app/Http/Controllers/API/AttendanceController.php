@@ -36,7 +36,7 @@ class AttendanceController extends Controller
     // Monthly Report
     public function monthlyReport($month, $class)
     {
-        $report = $this->attendanceService->getMonthlyReport($month, $class);
+        $report = $this->attendanceService->monthlyReport($month, $class);
         return AttendanceResource::collection($report);
     }
 }
